@@ -49,3 +49,30 @@ input[type=url]:focus,input[type=email]:focus,input[type=password]:focus,input[t
 pre.snippet{ color:var(--ink); opacity:1; font-family:ui-monospace,Consolas,monospace; direction:ltr; text-align:left; background:var(--bg2); border:2px solid var(--line); border-radius:12px; padding:10px; overflow:auto; font-size:.8rem; white-space:pre-wrap; word-break:break-word; margin:6px 0 }
 .foot-note{ text-align:center; color:var(--muted); font-size:.82rem; margin:18px 0 0 }
 mark{ background:var(--sky-m); color:inherit; border-radius:5px; padding:0 2px }
+
+/* =========================================================
+   Mekor · its own look (palette, type, shapes, motion)
+   ========================================================= */
+:root{ --navy:#2a2463; --navy-2:#4a3fa0; --sky:#9d94ea; --sky-d:#5a4fc8; --sky-m:#e4e0fb; --sky-l:#f4f2fd; --teal:#8d5d08; --mint:#fdf0d5; --mint-d:#8d5d08; --sand:#fbe3d3; --sand-d:#a95126; --coral:#ad3f65; --coral-l:#f9dde6; --lilac:#fbe3d3; --lilac-d:#a95126; --blush:#f9dde6; --blush-d:#ad3f65; --bg:#fbf8f1; --bg2:#f4eee1; --ink:#2a2463; --muted:#6a6585; --line:#ebe2cf; --line-2:#dccdae; --grad:linear-gradient(120deg,#d5cff8,#fbe4b9,#f6d0dc); --grad-2:linear-gradient(120deg,#9d94ea,#f0c26f,#ec9db5,#9d94ea); --fx-bar:linear-gradient(90deg,#9d94ea,#f0c26f,#ec9db5,#9d94ea); --press:0 4px 0 #cfc6f2 }
+:root{ --font:"Assistant",system-ui,sans-serif; --head:"Frank Ruhl Libre",Georgia,serif; --r:16px; --r-sm:10px }
+html[data-theme="dark"]{ --navy:#f1eefe; --navy-2:#c9c1ff; --sky:#b3a9ff; --sky-d:#b3a9ff; --sky-m:#3a3470; --sky-l:#25214a; --teal:#f3c77a; --mint:#3b301a; --mint-d:#f3c77a; --sand:#3d2a22; --sand-d:#f3a983; --coral:#f5a3c0; --coral-l:#40243a; --lilac:#3d2a22; --lilac-d:#f3a983; --blush:#40243a; --blush-d:#f5a3c0; --bg:#14122a; --bg2:#1b1836; --ink:#f1eefe; --muted:#aca6cf; --line:#2e2956; --line-2:#3b3570; --grad:linear-gradient(120deg,#7d73d8,#c99a4a,#c4708d); --grad-2:linear-gradient(120deg,#8f85ee,#e0b062,#e08aa6,#8f85ee); --fx-bar:linear-gradient(90deg,#8f85ee,#e0b062,#e08aa6,#8f85ee); --card:rgba(31,27,62,.9); --solid:#201c42 }
+.blobs span:nth-child(1){ background:#ddd8fb!important }
+.blobs span:nth-child(2){ background:#fbe8c4!important }
+.blobs span:nth-child(3){ background:#f7d6df!important }
+.blobs span:nth-child(4){ background:#e9e3f9!important }
+.bg::after{ background:conic-gradient(from 0deg at 50% 50%,#9d94ea33,#f0c26f33,#ec9db533,#9d94ea33)!important }
+::selection{ background:#e4e0fb; color:#2a2463 }
+
+/* Mekor: a scholar's desk. Ruled paper, a red margin line and a highlighter */
+.bg{ background-image:linear-gradient(90deg,transparent 0 calc(100% - 64px),rgba(230,120,120,.22) calc(100% - 64px) calc(100% - 62px),transparent 0),
+  repeating-linear-gradient(180deg,transparent 0 31px,var(--line) 31px 32px)!important; background-size:auto!important }
+html[dir="ltr"] .bg{ background-image:linear-gradient(90deg,transparent 0 62px,rgba(230,120,120,.22) 62px 64px,transparent 0),repeating-linear-gradient(180deg,transparent 0 31px,var(--line) 31px 32px)!important }
+.hello h1{ position:relative; display:inline; background:linear-gradient(transparent 62%,rgba(240,194,111,.55) 62%) no-repeat; background-size:0 100%;
+  animation:mk-hl 1.3s .35s cubic-bezier(.6,.1,.2,1) forwards; letter-spacing:-.01em }
+html[dir="rtl"] .hello h1{ background-position:right }
+@keyframes mk-hl{ to{ background-size:100% 100% } }
+.card,.stat{ border-top:3px solid color-mix(in srgb,var(--sky-d) 35%,transparent) }
+.card::before{ content:""; position:absolute; top:0; inset-inline-start:0; width:22px; height:22px; pointer-events:none;
+  background:linear-gradient(135deg,var(--bg2) 50%,var(--line-2) 50%); border-end-end-radius:6px; opacity:.9 }
+h1,h2,h3{ font-weight:700 }
+.btn.primary{ letter-spacing:.01em }
