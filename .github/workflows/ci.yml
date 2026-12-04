@@ -1,16 +1,21 @@
 name: CI
 on: [push, pull_request]
+
+# Mekor is a static site (no Python). These checks make sure every script parses
+# and every file that index.html loads really exists.
 jobs:
-  test:
+  check:
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        python: ["3.10", "3.12"]
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-node@v4
         with:
-          python-version: ${{ matrix.python }}
-      - run: pip install -r requirements.txt
-      - run: python -m unittest discover -s tests -t . -v
-      - run: python scripts/evaluate.py --keyword-only
+          node-version: 20
+      - name: Check JavaScript syntax
+        run: for f in *.js; do node --check "$f"; done
+      - name: Check that every local file in index.html exists
+        run: |
+          grep -oE '(src|href)="[^"#:?]+"' index.html | sed -E 's/.*="([^"]+)"/\1/' | while read -r f; do
+            test -e "$f" || { echo "Missing: $f"; exit 1; }
+          done
+          echo "All files found"
