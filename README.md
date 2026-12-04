@@ -1,101 +1,203 @@
-<div align="center">
+<div>
 
-<a href="#quick-start"><img src="web/logo.svg" width="96" alt="Mekor logo"></a>
+<p align="center">
+  <a href="https://noyaadivi.github.io/mekor/"><img src="docs/readme/banner-en.svg" width="100%" alt="Mekor: Ask your course materials, get the answer with the page"></a>
+</p>
 
-# Mekor
+<p align="center"><a href="README.he.md"><img src="docs/readme/lang-he.svg" height="44" alt="לגרסה בעברית"></a></p>
 
-**Ask your course material. Get answers with the exact page they came from.**
+<p align="center">
+  <a href="https://noyaadivi.github.io/mekor/"><img src="https://img.shields.io/badge/Live_site-D4EBFB?style=for-the-badge&logo=googlechrome&logoColor=1B2D5C" alt="Live site"></a>
+  <a href="#how"><img src="https://img.shields.io/badge/How_it_works-DCF5EC?style=for-the-badge&logo=githubpages&logoColor=22745A" alt="How it works"></a>
+  <a href="#run-locally"><img src="https://img.shields.io/badge/Run_it_yourself-EFEBFD?style=for-the-badge&logo=rocket&logoColor=5A4FC0" alt="Run it yourself"></a>
+</p>
 
-**English** | [עברית](README.he.md)
+<p align="center">
+  <a href="https://github.com/NoyaAdivi/mekor/deployments"><img src="https://img.shields.io/badge/GitHub_Pages-live-DCF5EC?labelColor=22745A&logo=githubpages&logoColor=white" alt="GitHub Pages"></a>
+  <a href="https://github.com/NoyaAdivi/mekor/commits/main"><img src="https://img.shields.io/github/last-commit/NoyaAdivi/mekor?color=D4EBFB&labelColor=1B2D5C" alt="Last commit"></a>
+  <a href="https://github.com/NoyaAdivi/mekor/search?l=javascript"><img src="https://img.shields.io/github/languages/top/NoyaAdivi/mekor?color=EFEBFD&labelColor=5A4FC0" alt="Top language"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-FDE8EC?labelColor=B2465E" alt="MIT"></a>
+</p>
 
-[![CI](https://github.com/NoyaAdivi/mekor/actions/workflows/ci.yml/badge.svg)](https://github.com/NoyaAdivi/mekor/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-c9b6f2.svg)](LICENSE)
-[![Python 3.10+](https://img.shields.io/badge/Python-3.10+-9fdcc4.svg)](https://www.python.org/downloads/)
-[![Runs locally with Ollama](https://img.shields.io/badge/Runs%20locally-Ollama-f7b9cf.svg)](https://ollama.com/download)
+<h3 align="center">Ask your course materials, get the answer with the page 📚</h3>
 
-<a href="#how-it-works"><img src="docs/screenshot.png" width="860" alt="Mekor answering a question with a citation to the source page"></a>
+<p align="center">
+  Mekor turns <b>course summaries, slides and PDFs</b> into a source you can ask.<br>Type a question in your own words and get an answer, <b>with the exact page next to every sentence</b>.<br>It all runs in the browser: no server, no sign up, and your files never leave your computer.
+</p>
+
+<table align="center">
+  <tr>
+    <td align="center" width="25%"><a href="engine.js"><b>🔎 BM25 search</b></a><br><sub>with Hebrew prefix handling</sub></td>
+    <td align="center" width="25%"><a href="app.js"><b>📄 A source per sentence</b></a><br><sub>exact file and page</sub></td>
+    <td align="center" width="25%"><a href="engine.js"><b>📤 PDF, Word, PowerPoint</b></a><br><sub>read page by page</sub></td>
+    <td align="center" width="25%"><a href="sw.js"><b>📲 Installable app</b></a><br><sub>works offline too</sub></td>
+  </tr>
+</table>
+
+<p align="center">
+  <a href="https://noyaadivi.github.io/mekor/"><img src="docs/social/mekor-github-en.png" width="100%" alt="Mekor: Ask your course materials, get the answer with the page"></a>
+</p>
+
+<p align="center">
+  <a href="https://noyaadivi.github.io/mekor/"><img src="docs/social/screenshot.png" width="100%" alt="Mekor screens, in light and dark mode"></a>
+</p>
+
+<a name="what"></a>
+<p align="center"><a href="#how"><img src="docs/readme/what-en.svg" width="100%" alt="What is Mekor"></a></p>
+
+<table>
+  <tr valign="top">
+    <td valign="top" width="33%">
+      <p><b>📤 A course library</b></p>
+      <ul>
+        <li><a href="engine.js"><b>PDF, Word, PowerPoint</b></a>, text, Markdown and HTML</li>
+        <li>Every page is kept <b>with its number</b></li>
+        <li>Drop several files at once</li>
+        <li>Everything lives in <b>IndexedDB</b> in the browser</li>
+        <li>A <b>sample course</b> in one tap</li>
+      </ul>
+    </td>
+    <td valign="top" width="33%">
+      <p><b>💬 Questions and answers</b></p>
+      <ul>
+        <li><a href="engine.js"><b>BM25 ranking</b></a> of overlapping chunks from every page</li>
+        <li>Picks the <b>most relevant sentences</b></li>
+        <li>A source number next to every sentence <b>opens the page with your words highlighted</b></li>
+        <li>A <b>confidence</b> level for every answer</li>
+        <li>Ask about one file only</li>
+      </ul>
+    </td>
+    <td valign="top" width="33%">
+      <p><b>🤖 Gemini, optional</b></p>
+      <ul>
+        <li>With a free key the answer is <a href="app.js"><b>written as a paragraph</b></a></li>
+        <li><b>Only from the pages found</b>, with [1] [2] after every claim</li>
+        <li>Without a key everything still works, from the original sentences</li>
+      </ul>
+    </td>
+  </tr>
+  <tr valign="top">
+    <td valign="top" width="33%">
+      <p><b>🎯 Exam practice</b></p>
+      <ul>
+        <li>Cards <a href="app.js"><b>made by themselves</b></a> from the titles in your material</li>
+        <li>Formulas like <b>O(log n)</b> become fill in questions</li>
+        <li>Counts of "I knew it" and "Review again"</li>
+      </ul>
+    </td>
+    <td valign="top" width="33%">
+      <p><b>♿ Accessible and calm</b></p>
+      <ul>
+        <li><a href="noya-kit.js"><b>A draggable accessibility button</b></a></li>
+        <li><b>Dark mode</b>, Hebrew and English in one tap</li>
+        <li><b>Undo</b> on almost every action</li>
+        <li>Accessibility statement, privacy and terms</li>
+      </ul>
+    </td>
+    <td valign="top" width="33%">
+      <p><b>✨ Nestly design</b></p>
+      <ul>
+        <li>Pastel <a href="styles.css"><b>navy, sky blue and mint</b></a></li>
+        <li><a href="fx.js"><b>Ripples, sparkles</b></a> and confetti on a good answer</li>
+        <li><a href="faq.js"><b>A searchable FAQ</b></a></li>
+      </ul>
+    </td>
+  </tr>
+</table>
+
+<a name="how"></a>
+<p align="center"><a href="#tech-stack"><img src="docs/readme/how-en.svg" width="100%" alt="How it works"></a></p>
 
 </div>
 
-## What it does
-
-Mekor is a local RAG (Retrieval Augmented Generation) app for students. Upload lecture slides, PDFs and summaries, ask questions in Hebrew or English, and every answer comes with clickable citations that open the exact page or slide. Everything runs on your own computer: no account, no cloud, no data leaves the machine.
-
-* **Answers with sources.** Every claim is tagged `[1]`, `[2]`. Clicking a tag opens the passage with your search words highlighted, and opens the original PDF on that page.
-* **Hybrid search.** Keyword search (BM25, written from scratch) and semantic search (embeddings) are merged with Reciprocal Rank Fusion, and the UI shows why each source was picked.
-* **Built for Hebrew.** Niqqud and final letters are normalised, prefixes like ו, ה, ב, ל are handled, and PDFs that store Hebrew in reversed visual order are detected and fixed automatically.
-* **Says "I don't know".** The model is told to answer only from the sources, and says so when the answer is not in the material.
-* **Practice quizzes.** Generates multiple choice questions from real passages, checks the model output, and links every question back to its page.
-* **Live streaming answers** with a stop button, follow-up questions, dark mode and a draggable accessibility menu.
-
-## Quick start
-
-1. Install [Python 3.10+](https://www.python.org/downloads/) and [Ollama](https://ollama.com/download).
-2. Download this repo and double click **`run.bat`** (on Mac or Linux: `pip install -r requirements.txt` and then `python -m mekor`).
-3. The app opens in your browser. On first run, click **Download models** and Mekor pulls `bge-m3` (embeddings) and `gemma3:4b` (answers) for you.
-4. Create a course, drop in your files, and start asking.
-
-Supported files: PDF, PPTX, DOCX, TXT and Markdown. Models can be changed with the `MEKOR_CHAT_MODEL` and `MEKOR_EMBED_MODEL` environment variables.
-
-## How it works
-
 ```mermaid
 flowchart LR
-  A[PDF / PPTX / DOCX] --> B[Parse per page<br>fix reversed Hebrew]
-  B --> C[Chunk with overlap<br>never across pages]
-  C --> D[(SQLite<br>text + tokens + vectors)]
-  Q[Question] --> E[BM25]
-  Q --> F[Embedding search]
-  D --> E & F
-  E & F --> G[Reciprocal Rank Fusion]
-  G --> H[Top 6 sources]
-  H --> I[Local LLM, streamed]
-  I --> J[Answer with clickable citations]
+  N0(["📤 File"])
+  N1(["📄 Pages"])
+  N2(["🧩 Overlapping chunks"])
+  N3(["🔎 BM25"])
+  N4(["✍️ Sentences + source"])
+  N5(["💬 Answer"])
+  N0 --> N1
+  N1 --> N2
+  N2 --> N3
+  N3 --> N4
+  N4 --> N5
+  style N0 fill:#D4EBFB,stroke:#3A8FD0,color:#1B2D5C
+  style N1 fill:#EFEBFD,stroke:#6F63D0,color:#1B2D5C
+  style N2 fill:#DCF5EC,stroke:#2F8F6F,color:#1B2D5C
+  style N3 fill:#D4EBFB,stroke:#3A8FD0,color:#1B2D5C
+  style N4 fill:#EFEBFD,stroke:#6F63D0,color:#1B2D5C
+  style N5 fill:#DCF5EC,stroke:#2F8F6F,color:#1B2D5C
 ```
 
-| Step | Detail |
-|---|---|
-| Parsing | PPTX and DOCX are read directly from their XML (no extra libraries). DOCX page breaks are tracked so citations point to real pages. |
-| Chunking | About 900 characters with 150 characters of overlap, split on sentence boundaries. A chunk never crosses a page, so every citation is exact. |
-| Retrieval | BM25 and cosine similarity each return a ranking, fused with RRF (k = 60). If Ollama is down during a question, search falls back to keywords. |
-| Generation | The prompt numbers the sources, the answer streams over Server Sent Events, and citations are parsed and validated against the real sources. |
+<div>
 
-## Evaluation
+<p align="center"><sub>Every file is split into pages, every page into overlapping chunks of about 70 words, and the search ranks them with BM25. The logic: <a href="engine.js">engine.js</a></sub></p>
 
-Retrieval quality is measured, not guessed. [`scripts/evaluate.py`](scripts/evaluate.py) runs the questions in [`eval/questions.json`](eval/questions.json) against [the sample notes](samples/data-structures.md) and reports Hit@1, Hit@3 and MRR for each search mode. The questions are phrased differently from the text on purpose.
+<a name="tech-stack"></a>
+<p align="center"><a href="#run-locally"><img src="docs/readme/stack-en.svg" width="100%" alt="Tech stack"></a></p>
 
-```bash
-python scripts/evaluate.py                 # keyword vs vector vs hybrid (needs Ollama)
-python scripts/evaluate.py --keyword-only  # runs anywhere, also runs in CI
+<p align="center">
+<a href="https://noyaadivi.github.io/mekor/"><img src="https://img.shields.io/badge/HTML5-D4EBFB?style=for-the-badge&logo=html5&logoColor=1B2D5C" alt="HTML5"></a>
+<a href="https://noyaadivi.github.io/mekor/"><img src="https://img.shields.io/badge/CSS3-D4EBFB?style=for-the-badge&logo=css&logoColor=1B2D5C" alt="CSS3"></a>
+<a href="https://noyaadivi.github.io/mekor/"><img src="https://img.shields.io/badge/Vanilla_JS-D4EBFB?style=for-the-badge&logo=javascript&logoColor=1B2D5C" alt="Vanilla JS"></a>
+<a href="https://noyaadivi.github.io/mekor/"><img src="https://img.shields.io/badge/IndexedDB-DCF5EC?style=for-the-badge&logo=googlechrome&logoColor=22745A" alt="IndexedDB"></a>
+<a href="https://noyaadivi.github.io/mekor/"><img src="https://img.shields.io/badge/PDF.js-DCF5EC?style=for-the-badge&logo=mozilla&logoColor=22745A" alt="PDF.js"></a>
+<a href="https://noyaadivi.github.io/mekor/"><img src="https://img.shields.io/badge/Gemini_API-EFEBFD?style=for-the-badge&logo=googlegemini&logoColor=5A4FC0" alt="Gemini API"></a>
+<a href="https://noyaadivi.github.io/mekor/"><img src="https://img.shields.io/badge/PWA-EFEBFD?style=for-the-badge&logo=pwa&logoColor=5A4FC0" alt="PWA"></a>
+<a href="https://noyaadivi.github.io/mekor/"><img src="https://img.shields.io/badge/GitHub_Pages-FDE8EC?style=for-the-badge&logo=githubpages&logoColor=B2465E" alt="GitHub Pages"></a>
+</p>
+
+<a name="run-locally"></a>
+<p align="center"><a href="#contact"><img src="docs/readme/run-en.svg" width="100%" alt="Run it yourself"></a></p>
+
+1. Get the code: click **Code** above and then **Download ZIP**, or `git clone https://github.com/NoyaAdivi/mekor.git`
+2. In the folder run any static server, for example `npx serve .` or `python -m http.server`
+3. Open the address it prints in the browser, and that's it. No build step and no dependencies.
+
+</div>
+
+<details>
+<summary><b>📂 Project structure</b></summary>
+
+```
+mekor/
+├── index.html            App shell
+├── app.js                Questions, library, practice
+├── engine.js             File reading, BM25 search, answers
+├── samples.js            Sample course
+├── styles.css            Nestly design, animations, dark mode
+├── app.css               Components of this site
+├── core.js               Navigation, sheets, language, toasts
+├── noya-kit.js           Draggable accessibility button + dark mode
+├── noya-app.js           FAQ, installable app
+├── fx.js                 Ripples, sparkles, motion
+├── faq.js                The questions and answers
+├── sw.js                 Service Worker for offline
+├── manifest.webmanifest  Install settings
+├── logo.svg              Animated logo
+└── docs/                 README graphics
 ```
 
-Keyword only result on the sample: **Hit@1 0.88, Hit@3 1.00, MRR 0.94**.
+</details>
 
-## Tests
+<details>
+<summary><b>🙏 Credits</b></summary>
 
-```bash
-python -m unittest discover -s tests -t .
-```
+[PDF.js](https://mozilla.github.io/pdf.js/) (Apache 2.0) · [mammoth.js](https://github.com/mwilson/mammoth.js) (BSD) · [JSZip](https://stuk.github.io/jszip/) (MIT) · Fonts [Rubik](https://fonts.google.com/specimen/Rubik) and [Fredoka](https://fonts.google.com/specimen/Fredoka) (SIL OFL) · Design based on [Nestly](https://github.com/NoyaAdivi/nestly)
+</details>
 
-23 tests cover Hebrew tokenisation, reversed PDF text, BM25, RRF, chunking, PPTX and DOCX parsing, citation parsing, quiz validation, and a full end to end run of the HTTP server with a fake model. They run on every push in [GitHub Actions](https://github.com/NoyaAdivi/mekor/actions/workflows/ci.yml).
+<div>
 
-## Project structure
+<a name="contact"></a>
+<p align="center"><a href="https://www.linkedin.com/in/noya-adivi/"><img src="docs/readme/footer-en.svg" width="100%" alt="Built by Noya Adivi"></a></p>
 
-| Path | What is inside |
-|---|---|
-| [`mekor/parsing.py`](mekor/parsing.py) | File readers and the reversed Hebrew fix |
-| [`mekor/text.py`](mekor/text.py) | Hebrew normalisation and tokenisation |
-| [`mekor/bm25.py`](mekor/bm25.py) | BM25 from scratch |
-| [`mekor/retrieval.py`](mekor/retrieval.py) | Hybrid search and RRF |
-| [`mekor/rag.py`](mekor/rag.py) | Ingestion, grounded answers, quizzes |
-| [`mekor/server.py`](mekor/server.py) | Local API with streaming (standard library only) |
-| [`web/`](web) | The interface |
-| [`tests/`](tests) | Unit and end to end tests |
+<p align="center">
+  <a href="https://noyaadivi.github.io/mekor/"><img src="https://img.shields.io/badge/Open_Mekor-D4EBFB?style=for-the-badge&logo=googlechrome&logoColor=1B2D5C" alt="Open Mekor"></a>
+  <a href="https://www.linkedin.com/in/noya-adivi/"><img src="https://img.shields.io/badge/LinkedIn-EFEBFD?style=for-the-badge&logo=data:image/svg%2bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iIzVBNEZDMCIgZD0iTTIwLjQ1IDIwLjQ1aC0zLjU2di01LjU3YzAtMS4zMy0uMDMtMy4wNC0xLjg1LTMuMDQtMS44NiAwLTIuMTQgMS40NS0yLjE0IDIuOTR2NS42N0g5LjM1VjloMy40MXYxLjU2aC4wNWMuNDgtLjkgMS42NC0xLjg1IDMuMzctMS44NSAzLjYgMCA0LjI3IDIuMzcgNC4yNyA1LjQ2djYuMjh6TTUuMzQgNy40M2EyLjA2IDIuMDYgMCAxIDEgMC00LjEzIDIuMDYgMi4wNiAwIDAgMSAwIDQuMTN6TTcuMTIgMjAuNDVIMy41NlY5aDMuNTZ2MTEuNDV6TTIyLjIyIDBIMS43N0MuNzkgMCAwIC43NyAwIDEuNzN2MjAuNTRDMCAyMy4yMy43OSAyNCAxLjc3IDI0aDIwLjQ1Yy45OCAwIDEuNzgtLjc3IDEuNzgtMS43M1YxLjczQzI0IC43NyAyMy4yIDAgMjIuMjIgMHoiLz48L3N2Zz4=" alt="LinkedIn"></a>
+  <a href="https://noyaadivi.github.io/noya-website"><img src="https://img.shields.io/badge/Portfolio-DCF5EC?style=for-the-badge&logo=githubpages&logoColor=22745A" alt="Portfolio"></a>
+  <a href="https://github.com/NoyaAdivi"><img src="https://img.shields.io/badge/More_projects-FDE8EC?style=for-the-badge&logo=github&logoColor=B2465E" alt="More projects"></a>
+</p>
 
-## Tech
-
-Python, SQLite, NumPy, pypdf, Ollama (gemma3, bge-m3), vanilla JavaScript, Server Sent Events, GitHub Actions.
-
-## License
-
-[MIT](LICENSE) © Noya Adivi
+</div>
