@@ -68,11 +68,11 @@
       </ul>
     </td>
     <td valign="top" width="33%">
-      <p><b>🤖 Gemini, optional</b></p>
+      <p><b>🤖 Gemini, no key needed</b></p>
       <ul>
-        <li>With a free key the answer is <a href="app.js"><b>written as a paragraph</b></a></li>
+        <li>The answer is <a href="api/ai.js"><b>written as a paragraph</b></a>, with a daily limit</li>
         <li><b>Only from the pages found</b>, with [1] [2] after every claim</li>
-        <li>Without a key everything still works, from the original sentences</li>
+        <li>Turn it off and everything still works, from the original sentences</li>
       </ul>
     </td>
   </tr>

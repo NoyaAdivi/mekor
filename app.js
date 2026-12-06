@@ -37,7 +37,7 @@
         ${saved.length ? `<ul class="list">${saved.slice(0, 5).map(x => `<li class="item"><button class="i-main" data-act="open-q" data-id="${x.id}"><span class="t-emoji" aria-hidden="true">📌</span><span class="t-txt"><b>${esc(x.q)}</b><span class="meta"><span>${K().ago(x.at)}</span><span>📄 ${x.hits.length} ${L('מקורות', 'sources')}</span></span></span></button></li>`).join('')}</ul>`
         : `<div class="empty"><span class="big">🔖</span>${L('לוחצים על 📌 ליד תשובה כדי לשמור אותה כאן לחזרה לפני המבחן', 'Tap 📌 next to an answer to keep it here for exam review')}</div>`}</section>
       <section class="card"><div class="card-h"><h2>⚙️ ${L('הגדרות', 'Settings')}</h2></div><div class="settings">
-        <button class="set-row" data-act="ai"><span class="e">🤖</span><span><b>${L('תשובות כתובות עם Gemini', 'Written answers with Gemini')}</b><small>${K().store.get('key', '') ? L('מחובר. התשובות נכתבות מהמקורות בלבד', 'Connected. Answers are written from the sources only') : L('לא חובה. בלי זה התשובה מורכבת מהמשפטים המדויקים בחומר', 'Optional. Without it the answer is built from the exact sentences')}</small></span><span>←</span></button>
+        <button class="set-row" data-act="ai"><span class="e">🤖</span><span><b>${L('תשובות כתובות עם Gemini', 'Written answers with Gemini')}</b><small>${K().store.get('key', '') ? L('מחובר עם המפתח שלך. התשובות נכתבות מהמקורות בלבד', 'Connected with your key. Answers are written from the sources only') : K().store.get('ai', true) ? L('פועל. התשובות נכתבות מהמקורות בלבד', 'On. Answers are written from the sources only') : L('כבוי. התשובה מורכבת מהמשפטים המדויקים בחומר', 'Off. The answer is built from the exact sentences')}</small></span><span>←</span></button>
         <button class="set-row" data-act="export"><span class="e">💾</span><span><b>${L('ייצוא השאלות והתשובות', 'Export questions and answers')}</b><small>${L('קובץ טקסט לחזרה ולהדפסה', 'A text file for review and printing')}</small></span><span>←</span></button>
         <button class="set-row" data-act="wipe"><span class="e">🧹</span><span><b>${L('מחיקת כל הנתונים', 'Delete all data')}</b><small>${L('הקבצים, השאלות והתרגול מהמכשיר הזה', 'Files, questions and practice on this device')}</small></span><span>←</span></button></div></section>`;
     }
@@ -56,6 +56,14 @@
         ${hist.length ? hist.map(msgHtml).join('') : `<div class="card empty"><span class="big">💡</span>${L('אפשר להתחיל מאחת מאלה:', 'You can start with one of these:')}<div class="chips" style="justify-content:center;flex-wrap:wrap;margin-top:12px">${(docs.some(d => d.sample) ? ideas : []).map(q => `<button type="button" class="chip" data-act="idea" data-q="${K().esc(q)}">${K().esc(q)}</button>`).join('') || L('כותבים שאלה בשורה למעלה ✍️', 'Type a question in the bar above ✍️')}</div></div>`}`;
     }
   };
+  // Mekor's own AI service on Vercel (api/ai.js in this repo), used when the visitor has no Gemini key
+  const AI_API = 'https://mekor.vercel.app/api/ai';
+  async function viaService(q, hits) {
+    const r = await fetch(AI_API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ q, en: K().EN(), sources: hits.slice(0, 6).map(h => ({ name: h.c.name, page: h.c.page, text: h.c.text })) }), signal: AbortSignal.timeout(30000) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.text) throw new Error(j.error || r.status);
+    return j.text;
+  }
   function msgHtml(x) {
     const { L, esc } = K();
     const conf = x.conf >= .7 ? ['mint', L('ביטחון גבוה', 'High confidence')] : x.conf >= .4 ? ['', L('ביטחון בינוני', 'Medium confidence')] : ['blush', L('ביטחון נמוך', 'Low confidence')];
@@ -81,7 +89,10 @@
     const r = Mekor.answer(q, onlyDoc === 'all' ? null : onlyDoc);
     let ai = '';
     const key = store.get('key', '');
-    if (key && r.hits.length) { try { ai = await Mekor.gemini(key, q, r.hits, EN()); } catch (e) { toast(L('🤖 Gemini לא ענה, הנה התשובה מתוך החומר', '🤖 Gemini did not answer, here is the answer from the material')); } }
+    if (r.hits.length && (key || store.get('ai', true))) {
+      try { ai = key ? await Mekor.gemini(key, q, r.hits, EN()) : await viaService(q, r.hits); }
+      catch (e) { toast(String(e.message) === 'daily limit' ? L('🤖 הגעת למגבלת התשובות הכתובות היומית, הנה התשובה מתוך החומר', '🤖 Daily AI limit reached, here is the answer from the material') : L('🤖 Gemini לא ענה, הנה התשובה מתוך החומר', '🤖 Gemini did not answer, here is the answer from the material')); }
+    }
     const x = { id: K().uid(), q, at: Date.now(), conf: r.confidence, ai, parts: r.parts.map(p => ({ s: p.s, src: p.src })), hits: r.hits.map(h => ({ name: h.c.name, page: h.c.page, doc: h.c.doc, text: h.c.text })) };
     hist.push(x); save(); busy = false;
     if (btn) { btn.disabled = false; btn.textContent = L('שאלה', 'Ask') + ' ✨'; }
@@ -194,7 +205,9 @@
   function aiSheet() {
     const { L, sheet, store, esc } = K();
     sheet(() => `<h2 id="sheet-title">🤖 ${L('תשובות כתובות עם Gemini', 'Written answers with Gemini')}</h2>
-      <p class="muted" style="margin-top:-6px">${L('Mekor מוצא את העמודים הנכונים בעצמו. אם מחברים מפתח חינמי של Google Gemini, הוא גם כותב תשובה רציפה מתוך העמודים האלה בלבד, עם מספרי מקור.', 'Mekor finds the right pages by itself. With a free Google Gemini key, it also writes a flowing answer from those pages only, with source numbers.')}</p>
+      <p class="muted" style="margin-top:-6px">${L('Mekor מוצא את העמודים הנכונים בעצמו, ו־Gemini כותב מהם תשובה רציפה, רק מתוך העמודים האלה ועם מספרי מקור. לשם כך נשלחים רק השאלה והקטעים שנמצאו, ושום דבר לא נשמר. הקבצים עצמם לא יוצאים מהמכשיר.', 'Mekor finds the right pages by itself, and Gemini writes a flowing answer from those pages only, with source numbers. Only the question and the matching passages are sent, and nothing is stored. Your files never leave the device.')}</p>
+      <button type="button" class="set-row" data-act="ai-toggle" aria-pressed="${store.get('ai', true)}"><span class="e">${store.get('ai', true) ? '✅' : '⬜'}</span><span><b>${L('תשובות כתובות עם AI', 'Written answers with AI')}</b><small>${store.get('ai', true) ? L('פועל, בלי מפתח (עם מגבלה יומית)', 'On, no key needed (with a daily limit)') : L('כבוי', 'Off')}</small></span></button>
+      <p class="muted" style="margin:12px 0 0">${L('רוצים בלי מגבלה יומית? אפשר לחבר מפתח חינמי משלכם:', 'Want no daily limit? Connect your own free key:')}</p>
       <form class="form" data-form="key"><label class="field"><span>${L('מפתח API', 'API key')}</span><input type="password" name="key" value="${esc(store.get('key', ''))}" autocomplete="off" dir="ltr" placeholder="AIza..."><small class="hint">${L('המפתח נשמר רק בדפדפן הזה ונשלח רק ל־Google.', 'The key stays in this browser and is sent only to Google.')} <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">${L('איך משיגים מפתח?', 'How do I get a key?')}</a></small></label>
       <div class="actions"><button class="btn primary">💾 ${L('שמירה', 'Save')}</button>${store.get('key', '') ? `<button type="button" class="btn soft" data-act="key-off">🔌 ${L('ניתוק', 'Disconnect')}</button>` : ''}</div></form>`);
   }
@@ -205,7 +218,7 @@
     title: ['Mekor · שואלים את חומרי הקורס', 'Mekor · Ask your course materials'],
     desc: ['Mekor: מעלים סיכומים ומצגות של קורס, שואלים שאלה ומקבלים תשובה עם העמוד המדויק שממנו היא הגיעה.', 'Mekor: upload course summaries and slides, ask a question and get the answer with the exact page it came from.'],
     tagline: ['שואלים את חומרי הקורס ומקבלים תשובה עם העמוד המדויק', 'Ask your course materials and get the answer with the exact page'],
-    privacy: { he: 'הקבצים שמעלים נקראים ונשמרים רק בדפדפן שלך (IndexedDB). שום קובץ לא נשלח לשרת. אם מחברים מפתח Gemini, נשלחים ל־Google רק השאלה והעמודים הרלוונטיים כדי לכתוב תשובה.', en: 'Files you upload are read and kept only in your browser (IndexedDB). No file is sent to a server. If you connect a Gemini key, only the question and the relevant pages are sent to Google to write an answer.' },
+    privacy: { he: 'הקבצים שמעלים נקראים ונשמרים רק בדפדפן שלך (IndexedDB). שום קובץ לא נשלח לשרת. כשה־AI כותב תשובה, נשלחים ל־Gemini של Google (דרך שירות קטן של Mekor, או ישירות אם חיברת מפתח משלך) רק השאלה והקטעים הרלוונטיים, ושום דבר לא נשמר. אפשר לכבות את זה בהגדרות.', en: 'Files you upload are read and kept only in your browser (IndexedDB). No file is sent to a server. When the AI writes an answer, only the question and the matching passages are sent to Google Gemini (through a small Mekor service, or directly if you connected your own key), and nothing is stored. You can turn this off in the settings.' },
     terms: { he: 'התשובות מבוססות על החומר שהעלית ועלולות לטעות. לפני מבחן כדאי לבדוק כל תשובה מול העמוד המקורי, שמופיע ליד כל משפט.', en: 'Answers are based on the material you uploaded and can be wrong. Before an exam, check each answer against the source page shown next to every sentence.' },
     a11yLimits: { he: ['קבצי PDF סרוקים (תמונה בלבד) לא נקראים, כי אין בהם טקסט'], en: ['Scanned PDFs (image only) cannot be read, because they have no text'] },
     help: [['📤', 'מעלים את החומר', 'PDF, Word, PowerPoint או טקסט. כל עמוד נשמר עם המספר שלו.', 'Upload the material', 'PDF, Word, PowerPoint or text. Every page is kept with its number.'],
@@ -242,6 +255,7 @@
         K().toast(`🗑️ "${K().esc(d.name)}" ${K().L('נמחק', 'deleted')}`, { undo: async () => { await Mekor.putDoc(d); await reload(); K().refresh(); } });
       },
       ai: aiSheet,
+      'ai-toggle'() { K().store.set('ai', !K().store.get('ai', true)); K().refresh(); aiSheet(); },
       'key-off'() { K().store.set('key', ''); K().closeSheet(); K().toast(K().L('🔌 Gemini נותק', '🔌 Gemini disconnected')); K().refresh(); },
       export() {
         if (!hist.length) { K().toast(K().L('עוד אין שאלות לייצא', 'No questions to export yet')); return; }

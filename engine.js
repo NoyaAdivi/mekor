@@ -170,7 +170,7 @@
       ? 'Answer the student\'s question using ONLY the sources below. Cite every claim with [n]. If the sources do not contain the answer, say so. Be concise and clear.'
       : 'ענה על שאלת הסטודנט רק על סמך המקורות שלמטה, בעברית ברורה ותמציתית. אחרי כל טענה הוסף את מספר המקור בסוגריים מרובעים, למשל [1]. אם התשובה לא נמצאת במקורות, כתוב זאת במפורש.')
       + `\n\n${ctx}\n\n${en ? 'Question' : 'שאלה'}: ${q}`;
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(key)}`, {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=${encodeURIComponent(key)}`, {
       method: 'POST', headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature: .2 } })
     });
