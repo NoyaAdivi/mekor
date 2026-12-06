@@ -97,7 +97,8 @@
     <td valign="top" width="33%" dir="rtl">
       <p><b>✨ בעיצוב של Nestly</b></p>
       <ul>
-        <li>פסטל של <a href="styles.css"><b>כחול כהה, תכלת ומנטה</b></a></li>
+        <li><a href="theme.css"><b>עיצוב מחברת לימוד</b></a> משלו: תפריט עם ספירלה, דפים מחוררים עם קו שוליים, כותרות עם מרקר, ומרקר שמסמן את התשובה ומקפיץ את העמוד שלה</li>
+        <li><b>תפריט קבוע</b> שנשאר באותו מקום בכל עמוד, עם כפתור הגדרות אחד לשפה, מצב כהה ועזרה</li>
         <li><a href="fx.js"><b>אדוות, נצנצים</b></a> וקונפטי על תשובה טובה</li>
         <li><a href="faq.js"><b>שאלות נפוצות עם חיפוש</b></a></li>
       </ul>
@@ -167,8 +168,10 @@ mekor/
 ├── app.js                שאלות, ספרייה, תרגול
 ├── engine.js             קריאת קבצים, חיפוש BM25, תשובות
 ├── samples.js            קורס לדוגמה
-├── styles.css            עיצוב Nestly, אנימציות, מצב כהה
+├── styles.css            מבנה משותף, תפריט קבוע, מצב כהה
 ├── app.css               רכיבים של האתר הזה
+├── theme.css             העיצוב הייחודי של האתר
+├── theme.js              האנימציות של העיצוב
 ├── core.js               ניווט, חלונות, שפה, הודעות
 ├── noya-kit.js           כפתור נגישות שאפשר להזיז + מצב כהה
 ├── noya-app.js           שאלות נפוצות, התקנה כאפליקציה
@@ -185,7 +188,7 @@ mekor/
 <details dir="rtl">
 <summary><b>🙏 קרדיטים</b></summary>
 
-[PDF.js](https://mozilla.github.io/pdf.js/) (Apache 2.0) · [mammoth.js](https://github.com/mwilson/mammoth.js) (BSD) · [JSZip](https://stuk.github.io/jszip/) (MIT) · גופנים [Rubik](https://fonts.google.com/specimen/Rubik) ו־[Fredoka](https://fonts.google.com/specimen/Fredoka) (SIL OFL) · העיצוב מבוסס על [Nestly](https://github.com/NoyaAdivi/nestly)
+[PDF.js](https://mozilla.github.io/pdf.js/) (Apache 2.0) · [mammoth.js](https://github.com/mwilson/mammoth.js) (BSD) · [JSZip](https://stuk.github.io/jszip/) (MIT) · גופנים [Frank Ruhl Libre](https://fonts.google.com/specimen/Frank+Ruhl+Libre), [Amatic SC](https://fonts.google.com/specimen/Amatic+SC) ו־[Assistant](https://fonts.google.com/specimen/Assistant) (SIL OFL) · העיצוב מבוסס על [Nestly](https://github.com/NoyaAdivi/nestly)
 </details>
 
 <div dir="rtl">

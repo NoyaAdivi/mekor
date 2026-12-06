@@ -1,0 +1,111 @@
+/* =====================================================================
+   Mekor · "Study notebook" design
+   An open notebook in soft lavender: the menu is a spiral binding, cards
+   are punched pages with a margin line, headings get a highlighter, and
+   in the greeting a marker highlights the answer and its page pops up.
+   ===================================================================== */
+:root{
+  --m-page:#fffdf8; --m-ink:#2a2463; --m-line:#e5def2; --m-shadow:rgba(42,36,99,.10);
+  --m-lav:#ebe6ff; --m-lav-d:#5a4fc8; --m-marker:#fff09a; --m-marker-d:#f2c94c; --m-pink:#ffdbe7; --m-pink-d:#b23f69; --m-mint:#d5f3e6; --m-mint-d:#1f7a57; --m-margin:#f4a9c0;
+  --t-display:"Frank Ruhl Libre",Georgia,serif; --m-hand:"Amatic SC","Assistant",cursive;
+  --nav-bg:#f2eeff; --nav-ink:#2a2463; --nav-muted:#615a8a; --nav-line:#e0d9f7; --nav-on:#fffdf8; --nav-on-ink:#2a2463; --nav-hover:#e9e3ff;
+}
+html[data-theme="dark"]{
+  --m-page:#1e1b38; --m-ink:#f1eefe; --m-line:#363062; --m-shadow:rgba(0,0,0,.35);
+  --m-lav:#2b2655; --m-lav-d:#b8adff; --m-marker:#6b5d1e; --m-marker-d:#d9b443; --m-pink:#40243a; --m-pink-d:#f5a3c0; --m-mint:#173a2e; --m-mint-d:#8fe3bd; --m-margin:#8a4a63;
+  --nav-bg:#191632; --nav-ink:#f1eefe; --nav-muted:#aaa3d1; --nav-line:#2e2956; --nav-on:#26224a; --nav-on-ink:#f1eefe; --nav-hover:#221e42;
+}
+body{ background:radial-gradient(900px 600px at 100% 0,#ece6ff 0,transparent 60%),radial-gradient(700px 500px at 0 100%,#fff3d6 0,transparent 60%),#fbf9ff!important }
+html[data-theme="dark"] body{ background:radial-gradient(900px 600px at 100% 0,#231d4a 0,transparent 60%),radial-gradient(700px 500px at 0 100%,#2a2414 0,transparent 60%),#13112a!important }
+.bg{ background:none!important } .blobs,.spark{ display:none!important }
+.floaty{ font-family:var(--m-hand); opacity:.3!important; animation:m-float 14s ease-in-out infinite!important }
+@keyframes m-float{ 50%{ transform:translateY(-18px) rotate(-6deg) } }
+
+h1,h2,h3,.brand-txt b{ font-family:var(--t-display)!important; font-weight:900!important }
+/* a highlighter stroke under titles */
+.page-h h1::after{ display:none!important }
+.page-h h1,.card-h h2{ background:linear-gradient(100deg,transparent .4em,var(--m-marker) .4em,var(--m-marker) calc(100% - .2em),transparent calc(100% - .2em)) 0 82%/100% .42em no-repeat; width:fit-content }
+
+/* the menu: a spiral-bound notebook cover */
+.topbar{ background:var(--nav-bg)!important }
+.tnav.on{ background:var(--nav-on)!important; box-shadow:0 6px 14px -10px rgba(42,36,99,.4)!important }
+.tnav.on .tn-t{ background:linear-gradient(100deg,transparent 2%,var(--m-marker) 3%,var(--m-marker) 97%,transparent 98%) 0 85%/100% .55em no-repeat }
+.tab.on{ background:var(--m-marker)!important; color:var(--m-ink)!important }
+html[data-theme="dark"] .tab.on{ color:#fff8d6!important }
+@media (min-width:880px){
+  .topbar{ padding-inline-end:34px!important; border-inline-end:0!important }
+  .topbar::after{ content:""!important; position:fixed; top:0; bottom:0; inset-inline-start:calc(var(--rail) - 22px); width:22px; pointer-events:none;
+    background:radial-gradient(circle at 50% 50%,var(--bg) 0 5px,transparent 6px) 0 6px/22px 34px repeat-y,linear-gradient(90deg,transparent 9px,var(--m-line) 9px 13px,transparent 13px) }
+}
+
+
+/* ---------- hero: the greeting beside its animated scene (added by theme.js) ---------- */
+.hello.t-hello{ display:grid; grid-template-columns:minmax(0,1fr); gap:6px; padding:22px!important; margin-top:14px; overflow:hidden; isolation:isolate }
+.hello.t-hello .hello-art,.hello.t-hello .mk-scene{ display:none!important }
+.hello.t-hello h1{ font-size:clamp(1.65rem,5.6vw,2.45rem)!important; line-height:1.15!important }
+.t-scene{ position:relative; height:176px; margin-top:6px; pointer-events:none }
+.t-scene svg{ width:100%; height:100%; display:block; overflow:visible }
+.t-scene text{ font-family:var(--t-display); }
+@media (min-width:880px){
+  .hello.t-hello{ grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); grid-template-areas:"d s" "h s" "p s"; column-gap:32px; align-items:center; padding:30px!important }
+  .hello.t-hello .date{ grid-area:d; justify-self:start } .hello.t-hello h1{ grid-area:h } .hello.t-hello .sub{ grid-area:p; align-self:start }
+  .t-scene{ grid-area:s; height:220px; margin:0 }
+}
+/* entrance: sections rise one after the other, only when you move to another screen */
+.t-enter .view > *{ animation:t-in .55s cubic-bezier(.2,.8,.3,1) both!important }
+.t-enter .view > :nth-child(2){ animation-delay:.07s!important } .t-enter .view > :nth-child(3){ animation-delay:.14s!important }
+.t-enter .view > :nth-child(4){ animation-delay:.21s!important } .t-enter .view > :nth-child(n+5){ animation-delay:.28s!important }
+@keyframes t-in{ from{ opacity:0; transform:translateY(18px) } to{ opacity:1; transform:none } }
+.t-enter .t-pop{ animation:t-pop .6s cubic-bezier(.34,1.56,.64,1) both .25s }
+@keyframes t-pop{ from{ opacity:0; transform:scale(.6) } }
+/* the shared shell's small hover jumps are off: buttons only press down a little */
+.btn:hover,.btn.soft:hover,.btn.primary:hover,.chip:hover,.link-btn:hover,.i-btn:hover,.set-row:hover,.stat:hover,.feat:hover{ transform:none!important }
+.btn:active,.chip:active,.i-btn:active{ transform:translateY(2px)!important }
+.btn.primary::after{ display:none!important }
+
+.hello.t-hello{ background:var(--m-page); border:2px solid var(--m-line); border-radius:6px 22px 22px 6px; box-shadow:0 18px 30px -26px rgba(42,36,99,.5) }
+[dir=ltr] .hello.t-hello{ border-radius:22px 6px 6px 22px }
+.hello .date{ font-family:var(--m-hand)!important; font-size:1.35rem!important; font-weight:700!important; background:none!important; color:var(--m-lav-d)!important; padding:0!important; transform:rotate(-2deg) }
+.hello h1 .wave{ animation:none!important }
+.m-hand,.t-scene .m-hand{ font-family:var(--m-hand) }
+.m-hl{ transform-box:fill-box; transform-origin:right; animation:m-hl 8s ease-in-out infinite }
+html[dir=ltr] .m-hl{ transform-origin:left }
+@keyframes m-hl{ 0%,8%{ transform:scaleX(0) } 30%,85%{ transform:scaleX(1) } 95%,100%{ transform:scaleX(0) } }
+.m-pen{ animation:m-pen 8s ease-in-out infinite }
+@keyframes m-pen{ 0%,8%{ transform:translate(166px,88px) } 30%{ transform:translate(52px,88px) } 40%{ transform:translate(60px,60px) } 85%{ transform:translate(150px,40px) } 100%{ transform:translate(166px,88px) } }
+.m-flip{ transform-origin:180px 120px; animation:m-flip 8s ease-in-out infinite }
+@keyframes m-flip{ 0%,40%{ transform:scaleX(1) } 55%{ transform:scaleX(-1) } 56%,100%{ transform:scaleX(-1); opacity:0 } }
+.m-tag{ transform-box:fill-box; transform-origin:center; animation:m-tag 8s ease infinite }
+@keyframes m-tag{ 0%,30%{ opacity:0; transform:scale(.4) translateY(10px) } 36%{ opacity:1; transform:scale(1.08) } 40%,88%{ opacity:1; transform:none } 96%,100%{ opacity:0 } }
+.m-q{ transform-box:fill-box; transform-origin:center; animation:m-q 4s ease-in-out infinite } @keyframes m-q{ 50%{ transform:translateY(-8px) rotate(10deg) } }
+
+/* cards: punched notebook pages with a margin line */
+.card,.stat{ background:var(--m-page)!important; border:1.5px solid var(--m-line)!important; border-radius:6px 18px 18px 6px!important; box-shadow:0 14px 26px -22px rgba(42,36,99,.45)!important; padding-inline-start:44px!important }
+[dir=ltr] .card,[dir=ltr] .stat{ border-radius:18px 6px 6px 18px!important }
+.card::before,.stat::before{ content:""; position:absolute; top:0; bottom:0; inset-inline-start:30px; width:1.5px; background:var(--m-margin); opacity:.7 }
+.card::after,.stat::after{ content:""; position:absolute; top:22px; inset-inline-start:9px; width:11px; height:11px; border-radius:50%; background:var(--bg); box-shadow:inset 0 1px 2px rgba(42,36,99,.25), 0 40px 0 -0px var(--bg) }
+.stat .n{ color:var(--m-lav-d)!important; font-family:var(--t-display)!important }
+.ring .fg{ stroke:var(--m-lav-d)!important } .ring .bgc{ stroke:var(--m-lav)!important }
+.list .item{ background:transparent!important; border:0!important; border-bottom:1.5px solid var(--m-line)!important; border-radius:0!important; box-shadow:none!important }
+.msg .bub{ border-radius:4px 16px 16px 16px!important; background:var(--m-page)!important; border-color:var(--m-line)!important }
+.msg.me .bub{ background:var(--m-lav)!important }
+.src{ background:var(--m-marker)!important; color:var(--m-ink)!important; border-color:var(--m-marker-d)!important; border-radius:6px!important }
+.quote{ border-inline-start-color:var(--m-marker-d)!important; background:color-mix(in srgb,var(--m-marker) 35%,var(--m-page))!important; font-family:var(--t-display) }
+
+.btn{ border-radius:12px!important }
+.btn.primary,.top-add{ background:var(--m-lav)!important; color:var(--m-ink)!important; border:2px solid color-mix(in srgb,var(--m-lav-d) 40%,transparent)!important; box-shadow:0 3px 0 color-mix(in srgb,var(--m-lav-d) 35%,transparent)!important }
+.btn.soft{ background:var(--m-page)!important; border:1.5px solid var(--m-line)!important; box-shadow:none!important }
+.chip{ border-radius:10px!important }
+.chip[aria-pressed="true"]{ background:var(--m-marker)!important; color:var(--m-ink)!important; border-color:var(--m-marker-d)!important; box-shadow:none!important }
+.fab{ border-radius:16px!important; background:var(--m-marker)!important; color:var(--m-ink)!important; box-shadow:0 4px 0 var(--m-marker-d)!important }
+.t-enter .card{ animation-name:m-in!important; transform-origin:right center }
+[dir=ltr] .t-enter .card{ transform-origin:left center }
+@keyframes m-in{ from{ opacity:0; transform:perspective(900px) rotateY(-14deg) } to{ opacity:1; transform:none } }
+.hello.t-hello h1{ width:fit-content; background:linear-gradient(100deg,transparent .3em,var(--m-marker) .3em,var(--m-marker) calc(100% - .2em),transparent calc(100% - .2em)) 0 86%/100% .38em no-repeat }
+.hello.t-hello h1::after,.hello.t-hello h1::before{ display:none!important }
+.tnav .tn-t{ flex:0 1 auto!important } .tnav .tb{ margin-inline-start:auto }
+.hello.t-hello h1{ display:block!important; animation:none!important; background-size:100% .38em!important; background-position:0 86%!important }
+
+/* ---------- calm modes ---------- */
+@media (prefers-reduced-motion:reduce){ .t-scene *,.t-bgfx *,.t-enter .view > *{ animation:none!important } }
+html.nk-still .t-scene *,html.nk-still .t-bgfx *,html.nk-still .t-enter .view > *{ animation:none!important }

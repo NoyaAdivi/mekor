@@ -97,7 +97,8 @@
     <td valign="top" width="33%">
       <p><b>✨ Nestly design</b></p>
       <ul>
-        <li>Pastel <a href="styles.css"><b>navy, sky blue and mint</b></a></li>
+        <li>Its own <a href="theme.css"><b>study notebook design</b></a>: a spiral-bound menu, punched pages with a margin line, highlighted titles, and a marker that highlights the answer and pops up its page</li>
+        <li>A <b>fixed menu</b> that stays in the same place on every page, with one settings button for language, dark mode and help</li>
         <li><a href="fx.js"><b>Ripples, sparkles</b></a> and confetti on a good answer</li>
         <li><a href="faq.js"><b>A searchable FAQ</b></a></li>
       </ul>
@@ -167,8 +168,10 @@ mekor/
 ├── app.js                Questions, library, practice
 ├── engine.js             File reading, BM25 search, answers
 ├── samples.js            Sample course
-├── styles.css            Nestly design, animations, dark mode
+├── styles.css            Shared layout, fixed menu, dark mode
 ├── app.css               Components of this site
+├── theme.css             The site's own design
+├── theme.js              The motion of that design
 ├── core.js               Navigation, sheets, language, toasts
 ├── noya-kit.js           Draggable accessibility button + dark mode
 ├── noya-app.js           FAQ, installable app
@@ -185,7 +188,7 @@ mekor/
 <details>
 <summary><b>🙏 Credits</b></summary>
 
-[PDF.js](https://mozilla.github.io/pdf.js/) (Apache 2.0) · [mammoth.js](https://github.com/mwilson/mammoth.js) (BSD) · [JSZip](https://stuk.github.io/jszip/) (MIT) · Fonts [Rubik](https://fonts.google.com/specimen/Rubik) and [Fredoka](https://fonts.google.com/specimen/Fredoka) (SIL OFL) · Design based on [Nestly](https://github.com/NoyaAdivi/nestly)
+[PDF.js](https://mozilla.github.io/pdf.js/) (Apache 2.0) · [mammoth.js](https://github.com/mwilson/mammoth.js) (BSD) · [JSZip](https://stuk.github.io/jszip/) (MIT) · Fonts [Frank Ruhl Libre](https://fonts.google.com/specimen/Frank+Ruhl+Libre), [Amatic SC](https://fonts.google.com/specimen/Amatic+SC) and [Assistant](https://fonts.google.com/specimen/Assistant) (SIL OFL) · Design based on [Nestly](https://github.com/NoyaAdivi/nestly)
 </details>
 
 <div>
