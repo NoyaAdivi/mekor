@@ -32,11 +32,6 @@ h1,h2,h3,.brand-txt b{ font-family:var(--t-display)!important; font-weight:900!i
 .tnav.on .tn-t{ background:linear-gradient(100deg,transparent 2%,var(--m-marker) 3%,var(--m-marker) 97%,transparent 98%) 0 85%/100% .55em no-repeat }
 .tab.on{ background:var(--m-marker)!important; color:var(--m-ink)!important }
 html[data-theme="dark"] .tab.on{ color:#fff8d6!important }
-@media (min-width:880px){
-  .topbar{ padding-inline-end:34px!important; border-inline-end:0!important }
-  .topbar::after{ content:""!important; position:fixed; top:0; bottom:0; inset-inline-start:calc(var(--rail) - 22px); width:22px; pointer-events:none;
-    background:radial-gradient(circle at 50% 50%,var(--bg) 0 5px,transparent 6px) 0 6px/22px 34px repeat-y,linear-gradient(90deg,transparent 9px,var(--m-line) 9px 13px,transparent 13px) }
-}
 
 
 /* ---------- hero: the greeting beside its animated scene (added by theme.js) ---------- */
