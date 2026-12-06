@@ -97,7 +97,7 @@
     <td valign="top" width="33%">
       <p><b>✨ Nestly design</b></p>
       <ul>
-        <li>Its own <a href="theme.css"><b>study notebook design</b></a>: a spiral-bound menu, punched pages with a margin line, highlighted titles, and a marker that highlights the answer and pops up its page</li>
+        <li>Its own <a href="theme.css"><b>study notebook design</b></a>: a notebook-colored menu, punched pages with a margin line, highlighted titles, and a marker that highlights the answer and pops up its page</li>
         <li>A <b>fixed menu</b> that stays in the same place on every page, with one settings button for language, dark mode and help</li>
         <li><a href="fx.js"><b>Ripples, sparkles</b></a> and confetti on a good answer</li>
         <li><a href="faq.js"><b>A searchable FAQ</b></a></li>
@@ -188,7 +188,7 @@ mekor/
 <details>
 <summary><b>🙏 Credits</b></summary>
 
-[PDF.js](https://mozilla.github.io/pdf.js/) (Apache 2.0) · [mammoth.js](https://github.com/mwilson/mammoth.js) (BSD) · [JSZip](https://stuk.github.io/jszip/) (MIT) · Fonts [Frank Ruhl Libre](https://fonts.google.com/specimen/Frank+Ruhl+Libre), [Amatic SC](https://fonts.google.com/specimen/Amatic+SC) and [Assistant](https://fonts.google.com/specimen/Assistant) (SIL OFL) · Design based on [Nestly](https://github.com/NoyaAdivi/nestly)
+[PDF.js](https://mozilla.github.io/pdf.js/) (Apache 2.0) · [mammoth.js](https://github.com/mwilson/mammoth.js) (BSD) · [JSZip](https://stuk.github.io/jszip/) (MIT) · Fonts [Rubik](https://fonts.google.com/specimen/Rubik) and [Varela Round](https://fonts.google.com/specimen/Varela+Round) (SIL OFL) · Design based on [Nestly](https://github.com/NoyaAdivi/nestly)
 </details>
 
 <div>
