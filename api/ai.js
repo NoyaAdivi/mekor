@@ -30,9 +30,9 @@ function buildPrompt(b) {
     + `\n\n${src}\n\n${en ? 'Question' : 'שאלה'}: ${q}`;
 }
 
-async function gemini(prompt, temperature) {
+async function gemini(prompt, temperature, models = MODELS) {
   let last;
-  for (const model of MODELS) {
+  for (const model of models) {
     const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY },
@@ -65,9 +65,17 @@ export default async function handler(req, res) {
   const prompt = buildPrompt(req.body || {});
   if (!prompt) return res.status(400).json({ error: 'no question or sources' });
   try {
-    const text = await gemini(prompt, 0.2);
+    const temperature = 0.2;
+    const text = await gemini(prompt, temperature);
     if (!text) return res.status(502).json({ error: 'empty' });
-    return res.status(200).json({ text: text.replace(/[—–]/g, ',') });
+    // the fast model sometimes slips a stray Arabic letter into Hebrew text: then ask the full model once more
+    const ARABIC = /[\u0600-\u06FF]/;
+    let clean = text;
+    if (!(req.body && req.body.en) && ARABIC.test(clean)) {
+      try { const again = await gemini(prompt, temperature, MODELS.filter(m => !m.includes('lite'))); if (again) clean = again; } catch { /* keep the first answer */ }
+      clean = clean.replace(/[\u0600-\u06FF]/g, '');
+    }
+    return res.status(200).json({ text: clean.replace(/[—–]/g, ',') });
   } catch (e) {
     console.error(e.message);
     return res.status(e.status === 429 ? 429 : 502).json({ error: e.status === 429 ? 'busy' : 'failed', detail: String(e.name === 'TimeoutError' ? 'timeout' : e.message).slice(0, 240) });
