@@ -64,6 +64,8 @@ html[data-theme="dark"]{ --navy:#f1eefe; --navy-2:#c9c1ff; --sky:#b3a9ff; --sky-
 ::selection{ background:#e4e0fb; color:#2a2463 }
 
 /* Mekor: a calm study desk. Clean paper and a soft highlighter */
+/* the date sits on its own line above the greeting, like on the other sites */
+.hello .date{ display:table }
 .hello h1{ position:relative; display:inline; background:linear-gradient(transparent 62%,rgba(240,194,111,.4) 62%) no-repeat; background-size:0 100%;
   animation:mk-hl 1.3s .35s cubic-bezier(.6,.1,.2,1) forwards; letter-spacing:-.01em }
 html[dir="rtl"] .hello h1{ background-position:right }

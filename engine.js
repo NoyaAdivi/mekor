@@ -42,7 +42,7 @@
     return (String(t).toLowerCase().replace(NIQQUD, '').match(/[א-תa-z0-9]+/g) || [])
       .filter(w => w.length > 1 && !STOP.has(w)).map(stem);
   }
-  const sentences = t => String(t).split(/\n+/).flatMap(l => l.replace(/\s+/g, ' ').split(/(?<=[.!?:])\s+(?=\S)/)).map(s => s.trim()).filter(s => s.length > 12);
+  const sentences = t => String(t).split(/\n+/).flatMap(l => l.replace(/\s+/g, ' ').replace(/([.!?:])\s+(?=\S)/g, '$1\u0000').split('\u0000')).map(s => s.trim()).filter(s => s.length > 12);
 
   /* ---------- reading files ---------- */
   async function readFile(file, onProg = () => { }) {
