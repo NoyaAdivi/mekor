@@ -98,7 +98,7 @@
       <p><b>✨ Nestly design</b></p>
       <ul>
         <li>Its own <a href="theme.css"><b>study notebook design</b></a>: a notebook-colored menu, punched pages with a margin line, highlighted titles, and a marker that highlights the answer and pops up its page</li>
-        <li>A <b>fixed menu</b> that stays in the same place on every page, with one settings button for language, dark mode and help</li>
+        <li>A <b>fixed menu</b> that stays in the same place on every page, with plain buttons for language, dark mode, help and FAQ</li>
         <li><a href="fx.js"><b>Ripples, sparkles</b></a> and confetti on a good answer</li>
         <li><a href="faq.js"><b>A searchable FAQ</b></a></li>
       </ul>
