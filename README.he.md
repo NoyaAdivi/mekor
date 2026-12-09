@@ -39,7 +39,7 @@
 </p>
 
 <p align="center">
-  <a href="https://noyaadivi.github.io/mekor/"><img src="docs/social/screenshot.png" width="100%" alt="המסכים של Mekor, במצב בהיר וכהה"></a>
+  <a href="https://noyaadivi.github.io/mekor/"><img src="docs/social/screenshot-he.png" width="100%" alt="המסכים של Mekor, במצב בהיר וכהה"></a>
 </p>
 
 <a name="what"></a>
