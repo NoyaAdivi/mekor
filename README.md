@@ -88,7 +88,7 @@
     <td valign="top" width="33%">
       <p><b>♿ Accessible and calm</b></p>
       <ul>
-        <li><a href="noya-kit.js"><b>A draggable accessibility button</b></a></li>
+        <li><a href="noya-kit.js"><b>A draggable accessibility button</b></a> in the site's own soft pastels</li>
         <li><b>Dark mode</b>, Hebrew and English in one tap</li>
         <li><b>Undo</b> on almost every action</li>
         <li>Accessibility statement, privacy and terms</li>
