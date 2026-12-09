@@ -13,10 +13,10 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/NoyaAdivi/mekor/deployments"><img src="https://img.shields.io/badge/GitHub_Pages-live-DCF5EC?labelColor=22745A&logo=githubpages&logoColor=white" alt="GitHub Pages"></a>
-  <a href="https://github.com/NoyaAdivi/mekor/commits/main"><img src="https://img.shields.io/github/last-commit/NoyaAdivi/mekor?color=D4EBFB&labelColor=1B2D5C" alt="עדכון אחרון"></a>
-  <a href="https://github.com/NoyaAdivi/mekor/search?l=javascript"><img src="https://img.shields.io/github/languages/top/NoyaAdivi/mekor?color=EFEBFD&labelColor=5A4FC0" alt="שפה עיקרית"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-FDE8EC?labelColor=B2465E" alt="MIT"></a>
+  <a href="https://github.com/NoyaAdivi/mekor/deployments"><img src="https://img.shields.io/badge/GitHub_Pages-live-DCF5EC?labelColor=4E45A8&logo=githubpages&logoColor=white" alt="GitHub Pages"></a>
+  <a href="https://github.com/NoyaAdivi/mekor/commits/main"><img src="https://img.shields.io/github/last-commit/NoyaAdivi/mekor?color=E6E2FB&labelColor=4E45A8" alt="עדכון אחרון"></a>
+  <a href="https://github.com/NoyaAdivi/mekor/search?l=javascript"><img src="https://img.shields.io/github/languages/top/NoyaAdivi/mekor?color=E6E2FB&labelColor=4E45A8" alt="שפה עיקרית"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-FDE8EC?labelColor=4E45A8" alt="MIT"></a>
 </p>
 
 <h3 align="center">שואלים את חומרי הקורס, מקבלים תשובה עם העמוד 📚</h3>
@@ -97,7 +97,7 @@
     <td valign="top" width="33%" dir="rtl">
       <p><b>✨ בעיצוב של Nestly</b></p>
       <ul>
-        <li><a href="theme.css"><b>עיצוב מחברת לימוד</b></a> משלו: תפריט בצבעי מחברת, דפים מחוררים עם קו שוליים, כותרות עם מרקר, ומרקר שמסמן את התשובה ומקפיץ את העמוד שלה</li>
+        <li><a href="theme.css"><b>עיצוב מחברת לימוד</b></a> משלו: תפריט בצבעי מחברת, דפים מחוררים עם קו שוליים, כותרות עם מרקר, ומרקר שמסמן את התשובה ומקפיץ את העמוד שלה. דף הבית הוא מחברת פתוחה: דף מוטה קצת, טבעת ההתקדמות לרוחב, וכותרות שמסומנות במרקר כשהן מופיעות.</li>
         <li><b>תפריט קבוע</b> שנשאר באותו מקום בכל עמוד, עם כפתורים פשוטים לשפה, מצב כהה, עזרה ושאלות נפוצות</li>
         <li><a href="fx.js"><b>אדוות, נצנצים</b></a> וקונפטי על תשובה טובה</li>
         <li><a href="faq.js"><b>שאלות נפוצות עם חיפוש</b></a></li>
@@ -124,12 +124,12 @@ flowchart RL
   N2 --> N3
   N3 --> N4
   N4 --> N5
-  style N0 fill:#D4EBFB,stroke:#3A8FD0,color:#1B2D5C
-  style N1 fill:#EFEBFD,stroke:#6F63D0,color:#1B2D5C
-  style N2 fill:#DCF5EC,stroke:#2F8F6F,color:#1B2D5C
-  style N3 fill:#D4EBFB,stroke:#3A8FD0,color:#1B2D5C
-  style N4 fill:#EFEBFD,stroke:#6F63D0,color:#1B2D5C
-  style N5 fill:#DCF5EC,stroke:#2F8F6F,color:#1B2D5C
+  style N0 fill:#E6E2FB,stroke:#4E45A8,color:#4E45A8
+  style N1 fill:#EFEBFD,stroke:#6F63D0,color:#4E45A8
+  style N2 fill:#DCF5EC,stroke:#2F8F6F,color:#4E45A8
+  style N3 fill:#E6E2FB,stroke:#4E45A8,color:#4E45A8
+  style N4 fill:#EFEBFD,stroke:#6F63D0,color:#4E45A8
+  style N5 fill:#DCF5EC,stroke:#2F8F6F,color:#4E45A8
 ```
 
 <div dir="rtl">
