@@ -22,7 +22,7 @@
         <h1>${greet} <span class="wave">📚</span></h1><p class="sub">${L('שואלים שאלה, מקבלים תשובה עם העמוד המדויק', 'Ask a question, get the answer with the exact page')}</p>
         <img src="logo.svg" alt="" class="hello-art" width="96" height="96"></section>
       <div class="stats">
-        <button class="stat ring-card" data-go="library" aria-label="${L(`${docs.length} קבצים בספרייה. מעבר לספרייה`, `${docs.length} files in the library. Open the library`)}">
+        <button class="stat ring-card" data-go="library">
           <div class="ring" style="--p:${pct}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="bgc" cx="50" cy="50" r="42"/><circle class="fg" cx="50" cy="50" r="42"/></svg><b>${docs.length}</b></div>
           <span class="l">${docs.length ? L(`קבצים · ${pagesN()} עמודים`, `files · ${pagesN()} pages`) : L('עוד אין קבצים', 'No files yet')}</span></button>
         <button class="stat s-shop" data-go="ask"><span class="n">💬 ${hist.length}</span><span class="l">${L('שאלות ששאלת', 'Questions asked')}</span></button>
