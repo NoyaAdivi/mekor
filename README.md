@@ -25,6 +25,9 @@
   Mekor turns <b>course summaries, slides and PDFs</b> into a source you can ask.<br>Type a question in your own words and get an answer, <b>with the exact page next to every sentence</b>.<br>It all runs in the browser: no server, no sign up, and your files never leave your computer.
 </p>
 
+<!-- new -->
+<p align="center"><a href="https://noyaadivi.github.io/mekor/"><b>✨ New:</b></a> 📝 A multiple choice exam from your material, with page sources · 🔁 Cards you missed come back more · 🔊 Read the answer aloud</p>
+
 <table align="center">
   <tr>
     <td align="center" width="25%"><a href="engine.js"><b>🔎 BM25 search</b></a><br><sub>with Hebrew prefix handling</sub></td>

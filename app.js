@@ -3,6 +3,7 @@
   'use strict';
   const K = () => window.Core;
   let docs = [], hist = [], prac = { know: 0, again: 0 }, onlyDoc = 'all', busy = false, card = null, shown = false;
+  let box = {}, exam = null, best = 0, clock = 0, saying = null;
 
   // keeps formulas like O(log n) in the right order inside Hebrew text
   const ltr = h => h.replace(/[A-Za-zΩΘ]+\([^)]{0,20}\)/g, m => `<bdi dir="ltr">${m}</bdi>`);
@@ -78,6 +79,7 @@
         <ul class="list" style="margin-top:8px">${x.hits.map((h, i) => `<li><button class="set-row" data-act="page" data-id="${x.id}" data-i="${i}" style="padding:8px"><span class="e" style="width:34px;height:34px;font-size:.95rem">${i + 1}</span><span><b>${esc(h.name)}</b><small>${L('עמוד', 'Page')} ${h.page} · ${esc(h.text.slice(0, 90))}…</small></span><span>←</span></button></li>`).join('')}</ul></details>` : ''}
       <div class="row" style="margin-top:10px">${x.hits.length ? `<span class="pill ${conf[0]}">${conf[1]}</span>` : ''}${x.ai ? '<span class="pill lilac">🤖 Gemini</span>' : ''}<span class="grow"></span>
         <button class="i-btn" data-act="pin" data-id="${x.id}" aria-pressed="${!!x.saved}" aria-label="${x.saved ? L('הסרה מהשמורים', 'Unsave') : L('שמירה', 'Save')}" title="${x.saved ? L('הסרה מהשמורים', 'Unsave') : L('שמירה', 'Save')}">${x.saved ? '📌' : '📍'}</button>
+        ${x.hits.length && 'speechSynthesis' in window ? `<button class="i-btn ${saying === x.id ? 'on' : ''}" data-act="say" data-id="${x.id}" aria-pressed="${saying === x.id}" aria-label="${saying === x.id ? L('עצירת ההקראה', 'Stop reading') : L('הקראת התשובה', 'Read the answer aloud')}" title="${L('הקראה', 'Read aloud')}">${saying === x.id ? '⏹️' : '🔊'}</button>` : ''}
         <button class="i-btn" data-act="copy-a" data-id="${x.id}" aria-label="${L('העתקת התשובה', 'Copy the answer')}" title="${L('העתקה', 'Copy')}">📋</button>
         <button class="i-btn" data-act="del-q" data-id="${x.id}" aria-label="${L('מחיקת השאלה', 'Delete the question')}" title="${L('מחיקה', 'Delete')}">🗑️</button></div></div></div>`;
   }
@@ -168,17 +170,66 @@
   }
 
   /* ---------- practice: flash cards made from the material ---------- */
-  function newCard() {
-    const pool = [];
+  const FORM = /(?:O|Ω|Θ|Omega|Theta)\((?:[^()]|\([^()]*\)){1,20}\)/;
+  const keyOf = c => (c.kind + c.front).slice(0, 90);
+  const hide = (s, t) => { const w = t.split(' ')[0]; return s.split(t).join('____').replace(new RegExp(`(^|\\s)([ובכלהמש]?)${w.slice(0, 40).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?=\\s|$|,)`, 'g'), '$1$2____'); };
+  function pool() {
+    const out = [];
     docs.forEach(d => d.pages.forEach((p, i) => {
-      const lines = p.split('\n'), title = lines[0].trim(), rest = lines.slice(1).join(' ').trim();
+      const lines = p.split('\n'), title = lines[0].trim(), rest = lines.slice(1).join(' ').trim(), at = { doc: d.id, name: d.name, page: i + 1 };
       const sents = Mekor.sentences(rest || p);
-      if (title && title.length < 60 && sents.length) pool.push({ doc: d.id, name: d.name, page: i + 1, kind: 'def', front: title, back: sents.slice(0, 2).join(' ') });
-      sents.forEach(s => { const m = s.match(/(O|Ω|Θ|Omega|Theta)\(([^)]{1,14})\)/); if (m) pool.push({ doc: d.id, name: d.name, page: i + 1, kind: 'cloze', front: s.replace(m[0], '____'), back: m[0], full: s }); });
+      if (title && title.length < 60 && rest && sents.length) out.push({ ...at, kind: 'def', front: title, back: sents.slice(0, 2).join(' ') });
+      sents.forEach(s => { const m = s.match(FORM); if (m) out.push({ ...at, kind: 'cloze', front: s.replace(m[0], '____'), back: m[0], full: s }); });
     }));
-    if (!pool.length) return null;
-    let c; do { c = pool[Math.floor(Math.random() * pool.length)]; } while (pool.length > 1 && card && c.front === card.front);
-    return c;
+    return out;
+  }
+  // cards you missed come back more often, cards you know come back less
+  function newCard() {
+    const all = pool(); if (!all.length) return null;
+    const list = all.length > 1 && card ? all.filter(c => c.front !== card.front) : all, w = list.map(c => { const b = box[keyOf(c)]; return b == null ? 2 : b < 0 ? 5 : 1 / (1 + b); });
+    let r = Math.random() * w.reduce((x, y) => x + y, 0);
+    return list[w.findIndex(x => (r -= x) <= 0)] || list[0];
+  }
+
+  /* ---------- exam: multiple choice questions built from the same material ---------- */
+  const mix = l => { l = l.slice(); for (let i = l.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [l[i], l[j]] = [l[j], l[i]]; } return l; };
+  function buildExam(n = 10) {
+    const all = pool(), titles = [...new Set(all.filter(c => c.kind === 'def').map(c => c.front))], forms = [...new Set([...all.filter(c => c.kind === 'cloze').map(c => c.back), 'O(1)', 'O(n)', 'O(log n)', 'O(n log n)', 'O(n²)'])];
+    const qs = mix(all).map(c => {
+      if (c.kind === 'def') { if (titles.length < 4) return null; const q = hide(c.back, c.front); return { ...c, q, full: c.back, ans: c.front, opts: mix([c.front, ...mix(titles.filter(t => t !== c.front)).slice(0, 3)]) }; }
+      return { ...c, q: c.front, ans: c.back, opts: mix([c.back, ...mix(forms.filter(f => f !== c.back)).slice(0, 3)]) };
+    }).filter(Boolean);
+    return qs.slice(0, n);
+  }
+  function examHtml() {
+    const { L, esc } = K(), n = exam.qs.length;
+    if (exam.i >= n) {
+      const ok = exam.qs.filter(q => q.pick === q.ans).length, pct = Math.round(ok / n * 100), bad = exam.qs.filter(q => q.pick !== q.ans), sec = Math.round((exam.end - exam.start) / 1000);
+      return `<section class="card exam-end"><div class="ring" style="--p:${pct}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="bgc" cx="50" cy="50" r="42"/><circle class="fg" cx="50" cy="50" r="42"/></svg><b>${pct}</b></div>
+        <h2>${pct === 100 ? L('מושלם! 💯', 'Perfect! 💯') : pct >= 80 ? L('כל הכבוד, החומר יושב 🎉', 'Well done, you know this 🎉') : pct >= 56 ? L('עברת, ועוד סיבוב קטן יעזור 💪', 'You passed, one more round will help 💪') : L('עוד לא, אבל עכשיו יודעים על מה לחזור 📖', 'Not yet, but now you know what to review 📖')}</h2>
+        <p class="muted">${L(`${ok} מתוך ${n} נכונות`, `${ok} of ${n} right`)} · ⏱️ ${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}${best ? ` · 🏅 ${L('השיא שלך', 'Your best')} ${best}` : ''}</p>
+        <div class="actions" style="justify-content:center"><button class="btn primary" data-act="exam">🔁 ${L('מבחן חדש', 'New exam')}</button><button class="btn soft" data-act="exam-off">🎴 ${L('לכרטיסים', 'To the cards')}</button></div></section>
+        ${bad.length ? `<section class="card"><h2 style="margin-bottom:12px">📖 ${L('על זה כדאי לחזור', 'Worth another look')}</h2><ul class="list">${bad.map(q => `<li class="item"><button class="i-main" data-act="pg" data-doc="${q.doc}" data-p="${q.page}" data-q="${esc(q.kind === 'def' ? q.ans : q.front.replace('____', ''))}"><span class="t-emoji" aria-hidden="true">📄</span><span class="t-txt"><b>${ltr(esc(q.full))}</b><span class="meta"><span>✅ ${ltr(esc(q.ans))}</span><span>${L('עמוד', 'page')} ${q.page}</span></span></span></button></li>`).join('')}</ul></section>` : ''}`;
+    }
+    const q = exam.qs[exam.i], done = q.pick != null;
+    return `<div class="ex-bar" role="img" aria-label="${L(`שאלה ${exam.i + 1} מתוך ${n}`, `Question ${exam.i + 1} of ${n}`)}">${exam.qs.map((x, i) => `<i class="${x.pick == null ? '' : x.pick === x.ans ? 'ok' : 'no'} ${i === exam.i ? 'on' : ''}"></i>`).join('')}</div>
+      <section class="card ex"><div class="row" style="justify-content:space-between"><span class="pill lilac"><bdi dir="ltr">${exam.i + 1} / ${n}</bdi></span><span class="muted" id="ex-t">⏱️ 0:00</span></div>
+        <p class="muted ex-k">${q.kind === 'def' ? L('על איזה נושא מדובר?', 'Which topic is this?') : L('מה חסר במשפט?', 'What is missing?')}</p>
+        <h2 tabindex="-1" id="ex-q">${ltr(esc(q.q))}</h2>
+        <div class="ex-o" role="group" aria-label="${L('תשובות', 'Answers')}">${q.opts.map((o, i) => `<button data-act="ex-pick" data-i="${i}" ${done ? 'disabled' : ''} class="${done ? o === q.ans ? 'ok' : o === q.pick ? 'no' : 'off' : ''}"><i aria-hidden="true">${done ? o === q.ans ? '✓' : o === q.pick ? '✕' : i + 1 : i + 1}</i><span>${ltr(esc(o))}</span></button>`).join('')}</div>
+        ${done ? `<div class="ex-f" role="status"><b>${q.pick === q.ans ? L('נכון!', 'Right!') : L('לא בדיוק', 'Not quite')}</b><p>${ltr(esc(q.full))} <button class="src" data-act="pg" data-doc="${q.doc}" data-p="${q.page}" data-q="">📄 ${L('עמוד', 'page')} ${q.page}</button></p></div>
+        <div class="actions"><button class="btn primary" data-act="ex-next">${exam.i + 1 < n ? L('לשאלה הבאה ←', 'Next question →') : L('לתוצאה 🎉', 'See the result 🎉')}</button></div>` : ''}</section>
+      <p style="text-align:center"><button class="link-btn" data-act="exam-off">${L('יציאה מהמבחן', 'Leave the exam')}</button></p>`;
+  }
+  function tickExam() { clearInterval(clock); clock = setInterval(() => { const e = document.getElementById('ex-t'); if (!exam || exam.end || K().tab !== 'practice') return; const s = Math.round((Date.now() - exam.start) / 1000); if (e) e.textContent = `⏱️ ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }, 1000); }
+
+  /* ---------- read an answer out loud ---------- */
+  function say(id) {
+    const { L, toast, refresh } = K(), s = window.speechSynthesis, x = hist.find(h => h.id === id); if (!s || !x) { toast(L('🔇 הדפדפן לא תומך בהקראה', '🔇 This browser cannot read aloud')); return; }
+    if (saying === id) { s.cancel(); saying = null; refresh(); return; }
+    s.cancel(); const text = (x.ai || x.parts.map(p => p.s).join(' ')).replace(/\[\d+\]/g, ''), he = /[א-ת]/.test(text), vs = s.getVoices(), v = vs.find(o => o.lang.toLowerCase().replace('_', '-').startsWith(he ? 'he' : 'en') || (he && o.lang.startsWith('iw')));
+    if (he && vs.length && !v) { toast(L('🔇 אין במכשיר הזה קול בעברית', '🔇 No Hebrew voice on this device')); return; }
+    const u = new SpeechSynthesisUtterance(text); u.lang = he ? 'he-IL' : 'en-US'; if (v) u.voice = v; u.onend = u.onerror = () => { if (saying === id) { saying = null; refresh(); } }; saying = id; s.speak(u); refresh();
   }
   const practice = {
     body() {
@@ -186,8 +237,9 @@
       if (!docs.length) return `<div class="page-h"><h1>🎯 ${L('תרגול', 'Practice')}</h1></div>` + empty('🎯', L('כרטיסי התרגול נבנים לבד מהחומר שלך. קודם מעלים קבצים.', 'Practice cards are made from your material. Upload files first.'), `<button class="btn primary" data-act="sample">🧪 ${L('קורס לדוגמה', 'Sample course')}</button>`);
       if (!card) card = newCard();
       if (!card) return `<div class="page-h"><h1>🎯 ${L('תרגול', 'Practice')}</h1></div>` + empty('🤔', L('לא מצאתי בחומר כותרות או נוסחאות לבנות מהן כרטיסים.', 'I found no titles or formulas in the material to build cards from.'));
-      const total = prac.know + prac.again;
-      return `<div class="page-h"><h1>🎯 ${L('תרגול', 'Practice')}</h1><div class="page-btns"><button class="btn soft" data-act="prac-reset" style="min-height:42px;padding:0 14px">↺<span class="bt"> ${L('איפוס', 'Reset')}</span></button></div></div>
+      if (exam) return `<div class="page-h"><h1>📝 ${L('מבחן', 'Exam')}</h1></div>${examHtml()}`;
+      const total = prac.know + prac.again, all = pool(), solid = all.filter(c => box[keyOf(c)] > 0).length;
+      return `<div class="page-h"><h1>🎯 ${L('תרגול', 'Practice')}</h1><div class="page-btns"><button class="btn primary" data-act="exam" style="min-height:42px;padding:0 16px">📝 ${L('מבחן קצר', 'Quick exam')}</button><button class="btn soft" data-act="prac-reset" style="min-height:42px;padding:0 14px">↺<span class="bt"> ${L('איפוס', 'Reset')}</span></button></div></div>
         <div class="stats" style="grid-template-columns:1fr 1fr"><div class="stat s-shop"><span class="n">✅ ${prac.know}</span><span class="l">${L('ידעתי', 'Knew it')}</span></div><div class="stat s-pts"><span class="n">🔁 ${prac.again}</span><span class="l">${L('לחזור על זה', 'Review again')}</span></div></div>
         <section class="card" style="text-align:center;padding:26px 18px">
           <span class="pill lilac">${card.kind === 'def' ? L('מה זה?', 'What is it?') : L('השלמה', 'Fill in')}</span>
@@ -197,6 +249,7 @@
             <div class="actions" style="margin-top:16px;justify-content:center"><button class="btn primary" data-act="knew">✅ ${L('ידעתי', 'I knew it')}</button><button class="btn soft" data-act="again">🔁 ${L('לא ידעתי', 'Not yet')}</button></div>`
           : `<button class="btn primary wide" data-act="reveal">👀 ${L('הצגת התשובה', 'Show the answer')}</button>`}
         </section>
+        <div class="solid"><span class="solid-b" aria-hidden="true"><i style="width:${all.length ? Math.round(solid / all.length * 100) : 0}%"></i></span><span>${L(`${solid} מתוך ${all.length} כרטיסים כבר יושבים. מה שלא ידעת יחזור יותר.`, `${solid} of ${all.length} cards are solid. Cards you missed come back more.`)}</span></div>
         ${total ? `<p class="foot-note">${L(`הצלחה של ${Math.round(prac.know / total * 100)}% ב־${total} כרטיסים`, `${Math.round(prac.know / total * 100)}% right over ${total} cards`)}</p>` : ''}`;
     }
   };
@@ -230,7 +283,7 @@
     fab: t => t === 'home' ? K().L('שאלה חדשה', 'New question') : t === 'library' ? K().L('העלאת קבצים', 'Upload files') : null,
     onFab(t) { if (t === 'library') document.getElementById('files')?.click(); else { K().go('ask'); setTimeout(() => document.getElementById('q-in')?.focus(), 250); } },
     onChip(g, v) { if (g === 'doc') { onlyDoc = v; } },
-    async init() { hist = K().store.get('hist', []); prac = K().store.get('prac', prac); try { await reload(); } catch (e) { console.warn(e); } K().refresh(); },
+    async init() { hist = K().store.get('hist', []); prac = K().store.get('prac', prac); box = K().store.get('box', {}); best = K().store.get('best', 0); try { await reload(); } catch (e) { console.warn(e); } K().refresh(); },
     forms: {
       quick(f, d) { K().go('ask'); setTimeout(() => doAsk(d.get('q')), 50); },
       ask(f, d) { doAsk(d.get('q')); },
@@ -251,7 +304,7 @@
       'ask-doc'(a) { onlyDoc = a.dataset.id; K().closeSheet(); K().go('ask'); setTimeout(() => document.getElementById('q-in')?.focus(), 250); },
       async 'del-doc'(a) {
         const d = docs.find(x => x.id === a.dataset.id); if (!d) return;
-        await Mekor.delDoc(d.id); if (onlyDoc === d.id) onlyDoc = 'all'; card = null; await reload(); K().refresh();
+        await Mekor.delDoc(d.id); if (onlyDoc === d.id) onlyDoc = 'all'; card = null; exam = null; await reload(); K().refresh();
         K().toast(`🗑️ "${K().esc(d.name)}" ${K().L('נמחק', 'deleted')}`, { undo: async () => { await Mekor.putDoc(d); await reload(); K().refresh(); } });
       },
       ai: aiSheet,
@@ -263,11 +316,22 @@
         K().download('mekor-answers.txt', t); K().toast(K().L('💾 הקובץ ירד', '💾 File downloaded'));
       },
       wipe() { K().sheet(() => `<h2 id="sheet-title">🧹 ${K().L('למחוק הכל?', 'Delete everything?')}</h2><p>${K().L('כל הקבצים, השאלות והתרגול יימחקו מהמכשיר הזה. אי אפשר לבטל.', 'All files, questions and practice will be deleted from this device. This cannot be undone.')}</p><div class="actions"><button class="btn danger" data-act="wipe-yes">🗑️ ${K().L('כן, למחוק', 'Yes, delete')}</button><button class="btn soft" data-act="close">${K().L('ביטול', 'Cancel')}</button></div>`); },
-      async 'wipe-yes'() { await Mekor.clearDocs(); hist = []; prac = { know: 0, again: 0 }; card = null; onlyDoc = 'all'; save(); K().store.del('key'); await reload(); K().closeSheet(); K().go('home'); K().toast(K().L('🧹 הכל נמחק', '🧹 Everything deleted')); },
+      async 'wipe-yes'() { await Mekor.clearDocs(); hist = []; prac = { know: 0, again: 0 }; card = null; exam = null; box = {}; best = 0; K().store.del('box'); K().store.del('best'); onlyDoc = 'all'; save(); K().store.del('key'); await reload(); K().closeSheet(); K().go('home'); K().toast(K().L('🧹 הכל נמחק', '🧹 Everything deleted')); },
       reveal() { shown = true; K().refresh(); },
-      knew(a) { prac.know++; save(); const r = a.getBoundingClientRect(); K().confetti(r.left + r.width / 2, r.top, 22); card = newCard(); shown = false; K().refresh(); },
-      again() { prac.again++; save(); card = newCard(); shown = false; K().refresh(); },
-      'prac-reset'() { const old = { ...prac }; prac = { know: 0, again: 0 }; save(); K().refresh(); K().toast(K().L('↺ התרגול אופס', '↺ Practice reset'), { undo: () => { prac = old; save(); K().refresh(); } }); }
+      say(a) { say(a.dataset.id); },
+      exam() { const qs = buildExam(); if (qs.length < 3) { K().toast(K().L('📝 צריך עוד קצת חומר בשביל מבחן. מעלים עוד קובץ', '📝 An exam needs a little more material. Upload another file')); return; } exam = { qs, i: 0, start: Date.now() }; tickExam(); K().go('practice'); },
+      'exam-off'() { exam = null; clearInterval(clock); K().go('practice', false); },
+      'ex-pick'(a) {
+        const q = exam.qs[exam.i]; if (q.pick != null) return; q.pick = q.opts[+a.dataset.i]; const ok = q.pick === q.ans, k = keyOf(q); box[k] = ok ? Math.max(0, box[k] || 0) + 1 : -1; K().store.set('box', box);
+        const r = a.getBoundingClientRect(); K().refresh(); navigator.vibrate?.(ok ? 12 : [20, 40, 20]); if (ok) K().confetti(r.left + r.width / 2, r.top, 18); document.querySelector('[data-act="ex-next"]')?.focus({ preventScroll: true });
+      },
+      'ex-next'() {
+        exam.i++; if (exam.i >= exam.qs.length) { exam.end = Date.now(); clearInterval(clock); const pct = Math.round(exam.qs.filter(q => q.pick === q.ans).length / exam.qs.length * 100); if (pct > best) { best = pct; K().store.set('best', best); } if (pct >= 80) setTimeout(() => K().confetti(innerWidth / 2, 240, 90), 200); }
+        K().refresh(); document.getElementById('ex-q')?.focus({ preventScroll: true }); scrollTo({ top: 0, behavior: K().calm() ? 'auto' : 'smooth' });
+      },
+      knew(a) { prac.know++; box[keyOf(card)] = Math.max(0, box[keyOf(card)] || 0) + 1; K().store.set('box', box); save(); const r = a.getBoundingClientRect(); K().confetti(r.left + r.width / 2, r.top, 22); card = newCard(); shown = false; K().refresh(); },
+      again() { prac.again++; box[keyOf(card)] = -1; K().store.set('box', box); save(); card = newCard(); shown = false; K().refresh(); },
+      'prac-reset'() { const old = { ...prac }, oldBox = box; prac = { know: 0, again: 0 }; box = {}; K().store.set('box', box); save(); K().refresh(); K().toast(K().L('↺ התרגול אופס', '↺ Practice reset'), { undo: () => { prac = old; box = oldBox; K().store.set('box', box); save(); K().refresh(); } }); }
     }
   };
 })();
